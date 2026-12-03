@@ -17,7 +17,7 @@ Testes executados em 3 de dezembro de 2026 com dados fictícios. As verificaçõ
 | 11 | Histórico registra responsável | Aprovado com nome, perfil e data |
 | 12 | Funcionário recebe atualização | Aprovado na central de notificações da demonstração |
 | 13 | Funcionário registra orçamento | Aprovado, inclusive na projeção pública quando autorizado |
-| 14 | Funcionário abre WhatsApp | Aprovado para preparo, registro e abertura da URL em nova aba. A etapa externa foi interceptada no teste, sem envio |
+| 14 | Funcionário abre WhatsApp | Aprovado para destinatário da OS, status atual, revisão, link e registro do preparo. O número fictício fica em prévia. A URL direta para um número válido foi verificada sem disparar mensagem |
 | 15 | Cliente acessa seu link | Aprovado em sessão independente e pelo site publicado |
 | 16 | Cliente vê os dados autorizados | Aprovado com diagnóstico público, orçamento autorizado e linha do tempo |
 | 17 | Link fica restrito à própria OS | Aprovado com tokens inválidos, ambientes diferentes e link revogado |

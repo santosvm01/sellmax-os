@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {action,project,publicOrder} from '../src/demo.mjs';
 import {seed} from '../src/seed.mjs';
+import {whatsappContact,whatsappLink} from '../public/whatsapp.js';
 
 test('perfis, cadastro em transação, atribuição, auditoria e acompanhamento',()=>{
   const state=seed();
@@ -33,10 +34,24 @@ test('perfis, cadastro em transação, atribuição, auditoria e acompanhamento'
   action(state,staff,{type:'whatsapp',id});
   assert.equal(project(state,staff).orders.find(order=>order.id===id).events[0].action,'Mensagem preparada para WhatsApp');
   action(state,staff,{type:'revoke',id});
+  assert.throws(()=>action(state,staff,{type:'whatsapp',id}),/link ativo/);
   assert.throws(()=>publicOrder(state,second.token),/indisponível/);
   action(state,staff,{type:'track',id});
   assert.notEqual(project(state,staff).orders.find(order=>order.id===id).token,second.token);
   action(state,'sel',{type:'toggle',id:technician});
   assert.throws(()=>project(state,technician),/desativado/);
   assert.throws(()=>action(state,'sel',{type:'toggle',id:'owner'}),/perfis de apresentação/);
+});
+
+test('WhatsApp abre a conversa do número cadastrado e mantém telefones fictícios em prévia',()=>{
+  const message='OS-1048 · Em diagnóstico\nhttps://example.com/acompanhar/abc';
+  const contact=whatsappContact('(13) 90000-1234');
+  assert.deepEqual(whatsappContact('+55 (13) 90000-1234'),contact);
+  assert.equal(whatsappContact('(55) 90000-1234').number,'5555900001234');
+  const url=new URL(whatsappLink(contact,message));
+  assert.equal(url.origin,'https://wa.me');
+  assert.equal(url.pathname,'/5513900001234');
+  assert.equal(url.searchParams.get('text'),message);
+  assert.equal(whatsappLink(whatsappContact('(00) 90000-1234'),message),null);
+  assert.equal(whatsappContact('1234'),null);
 });

@@ -269,3 +269,5 @@ dialog::backdrop {background:#11244088}
   #print.thermal {page:thermal}
 }
 figure {margin:0}
+
+.message-preview {white-space:pre-wrap;padding:12px;background:#f3f6fc;border-radius:8px}

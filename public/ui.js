@@ -174,10 +174,10 @@ export function orderDetail(data,o,photoGrid,publicUrl) {
     </div><div class="stack">
       ${panel('Andamento',`<dl class="detail-kv">${kv('Técnico',assigned?.name)}${kv('Previsão',ptDate(o.due))}</dl>${next.length?`<form class="form-grid" data-form="step"><br class="wide">${select('Próxima etapa','status',next.map(key=>[key,status[key]]))}<div class="wide"><button class="btn primary" type="submit">Atualizar status</button></div></form>`:''}`,
       !tech?btn('Atribuir','assign','user','ghost'):'')}
-      ${tech?'':panel('Cliente e orçamento',`<dl class="detail-kv">${kv('Cliente',client?.name)}${kv('Telefone fictício',phone(client?.phone))}${kv('Orçamento',money(o.quote))}${kv('Desconto',money(o.discount))}${kv('Valor final',money(finalValue(o)))}${kv('Pago',money(o.paid))}${kv('Aprovação',o.approved?'Registrada':'Pendente')}${kv('Garantia',o.warranty?o.warranty+' dias':'—')}${kv('Observações internas',o.notes,true)}</dl>`,btn('Orçamento','quote','note','ghost'))}
+      ${tech?'':panel('Cliente e orçamento',`<dl class="detail-kv">${kv('Cliente',client?.name)}${kv('WhatsApp do cliente',phone(client?.phone))}${kv('Orçamento',money(o.quote))}${kv('Desconto',money(o.discount))}${kv('Valor final',money(finalValue(o)))}${kv('Pago',money(o.paid))}${kv('Aprovação',o.approved?'Registrada':'Pendente')}${kv('Garantia',o.warranty?o.warranty+' dias':'—')}${kv('Observações internas',o.notes,true)}</dl>`,btn('Orçamento','quote','note','ghost'))}
       ${tech?'':panel('Acompanhamento do cliente',`<dl class="detail-kv">${kv('Diagnóstico público',o.publicDiagnosis,true)}${kv('Atualização pública',o.publicNote,true)}</dl><br><div class="actions">
         ${o.token?`<a href="${esc(publicUrl)}" class="btn" target="_blank" rel="noopener">${ico('share',17)} Abrir link</a>${btn('Copiar link','copy','copy')}${btn('Compartilhar','share-link','share')}${btn('Revogar','revoke','lock','danger')}`:btn('Gerar link','track','share')}
-        ${btn('WhatsApp','whatsapp','share','primary')}</div>`,btn('Editar publicação','publication','note','ghost'))}
+        ${o.token?btn('WhatsApp','whatsapp','share','primary'):''}</div>`,btn('Editar publicação','publication','note','ghost'))}
       ${tech?'':panel('Documentos',`<div class="actions">${btn('Imprimir documento','print','print')}</div>`)}
     </div></div>`;
 }

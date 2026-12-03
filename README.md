@@ -7,7 +7,7 @@ Demonstração de uma oficina de celulares, da entrada do aparelho à retirada. 
 1. Abra a OS-1048 e mostre o link de acompanhamento no celular.
 2. Como funcionária, cadastre um cliente com DDD 00 ou selecione um dos cadastros fictícios. Crie uma OS e atribua a Carlos.
 3. Troque para Técnico · Carlos. Registre diagnóstico, anexe uma imagem fictícia e avance a etapa.
-4. Volte à administradora. Consulte o histórico e as notificações. Registre o orçamento, revise os campos públicos e prepare o WhatsApp.
+4. Volte à administradora. Consulte o histórico e as notificações. Registre o orçamento, revise os campos públicos e prepare o WhatsApp para o número da OS.
 5. Abra o acompanhamento em outra sessão. Revogue o link e teste o endereço anterior novamente.
 
 ## Executar localmente
@@ -44,7 +44,7 @@ A troca de perfis faz parte da apresentação. O servidor aplica as permissões 
 
 A publicação aceita somente o fluxo demonstrativo. Para produção, crie o projeto Supabase independente, implemente autenticação por telefone, troca inicial de senha, desativação de sessões e políticas RLS. Separe os campos comerciais dos dados técnicos no banco e cubra as duas camadas com testes de acesso. Substitua a seleção de perfis por sessões autenticadas.
 
-O R2 está desativado na conta escolhida. Depois da autorização para ativá-lo, crie `sellmax-os-fotos` privado e associe seus metadados à OS no Supabase. Valide formato, tamanho e conteúdo no backend, com autorização por OS e por fotografia pública. Preencha o número comercial da loja antes de habilitar links direcionados de WhatsApp. Na demonstração, escolhe-se um destinatário fictício manualmente.
+O R2 está desativado na conta escolhida. Depois da autorização para ativá-lo, crie `sellmax-os-fotos` privado e associe seus metadados à OS no Supabase. Valide formato, tamanho e conteúdo no backend, com autorização por OS e por fotografia pública. A atualização por WhatsApp usa o número do cliente vinculado à OS e inclui a etapa atual e o link ativo. Os telefones fictícios com DDD 00 exibem apenas a prévia. Com um WhatsApp válido em produção, a tela abre a conversa no número cadastrado para a equipe revisar e enviar pelo aplicativo. O número comercial da assistência pode ser configurado futuramente para o botão de contato exibido ao cliente.
 
 Gemini permanece pendente. O modelo `gemini-3.1-flash-lite` tem entrada e saída no plano gratuito segundo a [tabela oficial](https://ai.google.dev/gemini-api/docs/pricing). Consulte os [limites ativos do projeto](https://ai.google.dev/gemini-api/docs/rate-limits) no Google AI Studio antes de habilitar. O [tratamento de dados do plano gratuito](https://ai.google.dev/gemini-api/terms) exige manter conteúdo pessoal e confidencial fora das chamadas. Uma integração de produção precisa de chave no backend, remoção de informações sensíveis, cotas por perfil e confirmação antes de aplicar sugestões.
 

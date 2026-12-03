@@ -140,6 +140,7 @@ export function action(state,persona,body) {
   if(type==='track' || type==='revoke' || type==='whatsapp' || type==='local-photo') {
     ensure(commercial || type==='local-photo','Ação reservada ao atendimento.',403);
     if(type==='local-photo') ensure(!closed.includes(order.status)||commercial,'Esta etapa técnica já foi encerrada.',403);
+    if(type==='whatsapp') ensure(order.token,'Gere um link ativo para preparar o WhatsApp.',409);
     if(type==='track'&&!order.token) order.token=crypto.randomUUID();
     if(type==='revoke') order.token=null;
     const messages={track:'Link gerado',revoke:'Link revogado',whatsapp:'Mensagem preparada para WhatsApp','local-photo':'Foto demonstrativa salva no dispositivo'};

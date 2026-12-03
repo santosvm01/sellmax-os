@@ -1,7 +1,8 @@
 import {allowedSteps,fields,money,priority,roles,status,finalValue,technicalFields} from './domain.js';
-import {esc,ico,ptDate,ptTime,option,options,btn,field,area,select,check,empty,heading,shell,
+import {esc,ico,phone,ptDate,ptTime,option,options,btn,field,area,select,check,empty,heading,shell,
   recentEvents,dashboard,orders,orderResults,customers,customerResults,team,ownerSystem,orderDetail,publicView,orderTable} from './ui.js';
 import {compress,listPhotos,savePhoto} from './photos.js';
+import {whatsappContact,whatsappLink} from './whatsapp.js';
 
 const app=document.querySelector('#app');
 const modal=document.querySelector('#dialog');
@@ -175,12 +176,13 @@ function go(path) {
   location.hash=path;
 }
 const templates = {
-  receipt:'Confirmação de recebimento',quote:'Enviar orçamento',approval:'Solicitar aprovação',diagnosis:'Atualizar diagnóstico',
+  current:'Atualização do aparelho',receipt:'Confirmação de recebimento',quote:'Enviar orçamento',approval:'Solicitar aprovação',diagnosis:'Atualizar diagnóstico',
   repair:'Em andamento',parts:'Aguardando peças',ready:'Aparelho pronto',delivered:'Confirmação de entrega',warranty:'Informações de garantia',link:'Compartilhar acompanhamento'
 };
 function message(key,o) {
   const intro='Olá! Aqui é da Sellmax. Segue a atualização da OS-'+o.number+' ('+o.brand+' '+o.model+').\n';
   const detail={
+    current:[o.publicDiagnosis,o.publicNote].filter(Boolean).join('\n'),
     receipt:'Recebemos seu aparelho e vamos seguir com a avaliação.',
     quote:o.quote?'O valor final do orçamento é '+money(finalValue(o))+'.':'O orçamento ainda está em avaliação.',
     approval:o.quote?'Você autoriza o orçamento de '+money(finalValue(o))+'? Responda para confirmar.':'Vamos enviar o orçamento assim que estiver disponível.',
@@ -192,7 +194,17 @@ function message(key,o) {
     warranty:o.warranty?'O serviço tem garantia de '+o.warranty+' dias após a entrega.':'Fale com nossa equipe para conferir a garantia do serviço.',
     link:'Consulte a etapa atual e as próximas atualizações pelo acompanhamento.'
   };
-  return '[DEMONSTRAÇÃO]\n'+intro+detail[key]+(o.token?'\n\nAcompanhe: '+trackUrl(o):'');
+  const details=detail[key];
+  return intro+'Etapa atual: '+status[o.status]+'.'+(details?'\n'+details:'');
+}
+function whatsappRecipient(order) {
+  const client=data.customers.find(person=>person.id===order.customer);
+  const target=whatsappContact(client?.phone);
+  if(!target) throw new Error('Cadastre um WhatsApp válido para o cliente desta OS.');
+  return {
+    target,
+    label:`<p><strong>Para</strong> ${esc(client.name)} · ${esc(phone(client.phone))}</p>`
+  };
 }
 const documents={order:'Ordem de serviço',intake:'Comprovante de recebimento',quote:'Orçamento',delivery:'Comprovante de entrega',warranty:'Termo de garantia',report:'Laudo técnico'};
 function documentPrint(o,type,size) {
@@ -279,7 +291,16 @@ async function handleButton(button) {
     catch {dialog('Link de acompanhamento',field('Selecione e copie o link','copy-url',trackUrl(order),'readonly'));}
   }
   if(key==='whatsapp') {
-    dialog('Preparar WhatsApp',`${select('Modelo de mensagem','template',Object.entries(templates),'link')}<br>${area('Mensagem para revisão','message',message('link',order))}<p class="small muted">Selecione um destinatário de teste ao abrir o WhatsApp.</p>`,{form:'whatsapp',submit:'Preparar mensagem'});
+    if(!order.token) {
+      dialog('Link de acompanhamento necessário','<p>Gere um link para esta OS antes de preparar o WhatsApp.</p>');
+      return;
+    }
+    const {label}=whatsappRecipient(order);
+    dialog('Atualização por WhatsApp',`<div class="stack">${label}
+      ${select('Modelo de mensagem','template',Object.entries(templates),'current')}
+      ${area('Mensagem para revisão','message',message('current',order))}
+      <p class="small muted break"><strong>Link incluído na mensagem</strong><br>${esc(trackUrl(order))}</p>
+    </div>`,{form:'whatsapp',submit:'Preparar mensagem'});
   }
   if(key==='photo') {
     pendingPhoto=null;
@@ -310,11 +331,20 @@ async function save(form) {
   } else if(type==='print') {
     documentPrint(order,values.type,values.size);
   } else if(type==='whatsapp') {
-    const text=String(values.message).trim();
-    if(!text) throw new Error('Preencha a mensagem para continuar.');
+    const body=String(values.message).trim();
+    if(!body) throw new Error('Preencha a mensagem para continuar.');
+    whatsappRecipient(order);
     await mutate('whatsapp',order.id);
-    const url='https://wa.me/?text='+encodeURIComponent(text);
-    dialog('Mensagem preparada',`<p class="muted">O histórico registrou a preparação. Revise o destinatário de teste antes de enviar.</p><br><a class="btn primary" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${ico('share',17)} Abrir WhatsApp</a>`);
+    const updated=byId(order.id);
+    const {target,label}=whatsappRecipient(updated);
+    const tracking=trackUrl(updated);
+    const text=body+'\n\nAcompanhe seu aparelho: '+tracking;
+    const url=whatsappLink(target,text);
+    dialog(url?'Mensagem pronta para abrir':'Prévia do WhatsApp',`<div class="stack">
+      ${label}<p class="message-preview break">${esc(text)}</p>
+      ${url?`<div><a class="btn primary" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${ico('share',17)} Abrir conversa no WhatsApp</a></div>`:
+      '<p class="small muted">Este número é fictício. A demonstração exibe o destinatário e a mensagem.</p>'}
+    </div>`);
     await render();
   } else if(type==='photo') {
     if(!pendingPhoto) throw new Error('Escolha uma imagem e aguarde a prévia para continuar.');
