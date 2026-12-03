@@ -28,7 +28,7 @@ Testes executados em 3 de dezembro de 2026 com dados fictícios. As verificaçõ
 | 22 | Impressão sem cortes no caso testado | Aprovado em PDFs A4 e 80 mm com dados da OS. Impressora física pendente |
 | 23 | Sistema funciona sem Gemini | Aprovado em todo o fluxo de demonstração |
 | 24 | Build de publicação | Aprovado com `npm run build` e `node --check dist/worker.mjs` |
-| 25 | Site publicado | Publicação confirmada no Cloudflare. Dashboard, detalhe de OS e acompanhamento foram abertos no endereço público |
+| 25 | Site publicado | Dashboard, detalhe de OS e acompanhamento abertos no endereço público. A suíte HTTP completa passou contra a versão publicada |
 
 O navegador automatizado local não conectou diretamente ao domínio externo pela primeira rota de rede. A verificação visual da publicação usou o navegador conectado. O teste de foto ruidosa motivou o ajuste de resolução. O teste de troca de perfis motivou a preservação da lista de perfis fictícios já conhecidos no navegador. Ambos passaram na revisão.
 
