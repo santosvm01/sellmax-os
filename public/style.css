@@ -256,6 +256,8 @@ dialog::backdrop {background:#11244088}
   #print.thermal {width:70mm;max-width:100%;font:10pt/1.36 monospace}
   #print.thermal h1 {font-size:13pt}
   #print section,#print p {break-inside:avoid}
+  #print .signature {display:flex;align-items:end;gap:8pt;margin-top:10pt}
+  #print .signature span {display:block;flex:1;max-width:75mm;border-bottom:1px solid}
 }
 @media(prefers-reduced-motion:no-preference) {
   .btn,.nav-link,.stat {transition:background-color .14s,border-color .14s}

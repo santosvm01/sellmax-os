@@ -211,7 +211,7 @@ function documentPrint(o,type,size) {
     ${['order','quote','delivery'].includes(type)?line('Orçamento',money(o.quote))+line('Desconto',money(o.discount))+line('Valor final',money(finalValue(o)))+line('Pago',money(o.paid)):''}
     ${['delivery','warranty'].includes(type)?line('Entrega registrada',ptDate(o.events.find(e=>e.field==='status'&&e.to==='delivered')?.at)):''}
     ${['order','delivery','warranty'].includes(type)?line('Garantia',o.warranty?o.warranty+' dias após a entrega':'—'):''}</section>
-    <p>Responsável __________________________________</p>`;
+    <p class="signature">Responsável <span></span></p>`;
   modal.close();
   requestAnimationFrame(()=>window.print());
 }
@@ -374,6 +374,13 @@ async function previewPhoto() {
 function handleFatal(error) {
   app.innerHTML=`<main class="loading" id="main"><h1>Sellmax OS</h1><p>${esc(error.message)}</p><br><a class="btn" href="/">Tentar novamente</a></main>`;
 }
+document.querySelector('.skip').addEventListener('click',event=>{
+  const main=document.querySelector('#main');
+  if(!main) return;
+  event.preventDefault();
+  main.setAttribute('tabindex','-1');
+  main.focus();
+});
 function initInternal() {
   demo=storage.get('workspace');
   addEventListener('hashchange',()=>{
