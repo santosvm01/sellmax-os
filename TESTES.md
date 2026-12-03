@@ -8,7 +8,7 @@ Testes executados em 3 de dezembro de 2026 com dados fictícios. As verificaçõ
 | 2 | Administradora cria técnico | Aprovado na interface e na API da demonstração |
 | 3 | Funcionário cadastra cliente | Aprovado com telefone fictício de DDD 00 |
 | 4 | Funcionário cria OS | Aprovado na interface e na API da demonstração |
-| 5 | Funcionário atribui técnico | Aprovado com registro no histórico |
+| 5 | Funcionário atribui técnico | Aprovado na abertura da OS, com registro no histórico e exibição na bancada da técnica selecionada |
 | 6 | Técnico vê somente suas ordens | Aprovado na interface e na projeção da API |
 | 7 | Técnico fica sem valores | Aprovado na projeção e no bloqueio à edição de valores |
 | 8 | Técnico registra diagnóstico | Aprovado com diagnóstico interno e publicação independente |

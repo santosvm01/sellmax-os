@@ -34,17 +34,20 @@ assert len(admin["orders"]) >= 8
 member = command("sel", "member", values={"name":"Lia Exemplo QA", "role":"staff"})["id"]
 bench = command("sel", "member", values={"name":"Alex Exemplo QA", "role":"tech"})["id"]
 customer = command(member, "customer", values={"name":"Cliente Exemplo QA", "phone":"(00) 90000-2998"})["id"]
-new = command(member, "create", values={"customer":customer,"brand":"Samsung","model":"Galaxy A55 Teste","issue":"Simulação de tela trincada","notes":"TEXTO_INTERNO","quote":24000})["id"]
-data = command(member, "edit", id=new, version=1, values={"technician":bench})
+new = command(member, "create", values={"customer":customer,"brand":"Samsung","model":"Galaxy A55 Teste","issue":"Simulação de tela trincada","notes":"TEXTO_INTERNO","quote":24000,"technician":bench})["id"]
+data = state(member)
+assert order(data,new)["events"][0]["action"] == "Atribuída na abertura"
+assert order(data,new)["events"][0]["to"] == bench
+version = order(data,new)["version"]
 original_token = order(data,new)["token"]
 public_path = f"/api/public/{workspace['id']}.{original_token}"
 assert new not in [item["id"] for item in state("bia")["orders"]]
 assert state(bench)["orders"][0]["id"] == new
 assert not {"quote","paid","customer","notes","token"} & set(state(bench)["orders"][0])
-command(bench,"edit",403,id=new,version=2,values={"quote":10000})
-command("bia","edit",404,id=new,version=2,values={"status":"diagnostic"})
-command(bench,"edit",403,id=new,version=2,values={"status":"delivered"})
-command(bench,"edit",id=new,version=2,values={"status":"diagnostic","diagnosis":"Interno apenas"})
+command(bench,"edit",403,id=new,version=version,values={"quote":10000})
+command("bia","edit",404,id=new,version=version,values={"status":"diagnostic"})
+command(bench,"edit",403,id=new,version=version,values={"status":"delivered"})
+command(bench,"edit",id=new,version=version,values={"status":"diagnostic","diagnosis":"Interno apenas"})
 readback = order(state(member),new)
 assert readback["events"][0]["actor"] == "Alex Exemplo QA"
 assert readback["events"][0]["role"] == "tech"
@@ -58,8 +61,8 @@ other = call("/api/demo", 201, "POST")
 call(f"/api/public/{other['id']}.{original_token}", 404)
 call(f"/api/public/{workspace['id']}.{uuid4()}", 404)
 call("/api/workspace",403,headers={**auth, "x-demo-key":str(uuid4())})
-command(member,"edit",409,id=new,version=2,values={"status":"repair"})
-readback = order(command(member,"edit",id=new,version=3,values={"publicDiagnosis":"Tela em avaliação","publicQuote":True,"quote":21950}),new)
+command(member,"edit",409,id=new,version=version,values={"status":"repair"})
+readback = order(command(member,"edit",id=new,version=readback["version"],values={"publicDiagnosis":"Tela em avaliação","publicQuote":True,"quote":21950}),new)
 snapshot = call(public_path)
 assert snapshot["diagnosis"] == "Tela em avaliação" and snapshot["quote"] == 21950
 record = order(command(member,"whatsapp",id=new),new)

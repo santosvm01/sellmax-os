@@ -133,6 +133,7 @@ export function action(state,persona,body) {
       id:crypto.randomUUID(),number:state.next++,status:'received',created:at,updated:at,by:persona,version:1,token:crypto.randomUUID(),events:[]};
     ensure(order.discount<=order.quote&&order.paid<=finalValue(order),'Confira orçamento, desconto e pagamento.');
     record(order,actor,{action:'Ordem aberta',field:'status',to:'received',public:true});
+    if(order.technician) record(order,actor,{action:'Atribuída na abertura',field:'technician',to:order.technician});
     state.orders.unshift(order);
     return order.id;
   }

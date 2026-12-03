@@ -145,11 +145,11 @@ function orderForm(o) {
       <datalist id="customer-list">${data.customers.map(c=>option(c.name+' · '+c.phone,c.name)).join('')}</datalist></label>
       <details class="wide"><summary>Cadastrar cliente nesta OS</summary><div class="form-grid">${field('Nome fictício','newName','','maxlength="90"')}${field('Telefone fictício · DDD 00','newPhone','','type="tel" maxlength="20" placeholder="(00) 90000-1020"')}</div></details>`:
       select('Cliente','customer',data.customers.map(c=>[c.id,c.name]),o.customer)}
+    ${select('Técnico responsável','technician',techList(o.technician),o.technician)}
+    ${select('Prioridade','priority',Object.entries(priority),o.priority||'normal')}
     ${field('Marca','brand',o.brand,'required maxlength="90" placeholder="Ex. Samsung"')}
     ${field('Modelo','model',o.model,'required maxlength="90" placeholder="Ex. Galaxy A55"')}
     ${field('Cor','color',o.color,'maxlength="90"')}${field('IMEI ou série fictício','serial',o.serial,'maxlength="90"')}
-    ${select('Técnico','technician',techList(o.technician),o.technician)}
-    ${select('Prioridade','priority',Object.entries(priority),o.priority||'normal')}
     ${field('Previsão','due',o.due,'type="date"')}
     <label class="field wide"><span>Defeito relatado</span><textarea name="issue" required maxlength="1200" rows="3">${esc(o.issue)}</textarea></label>
     ${area('Condição de entrada','condition',o.condition)}${area('Checklist físico','checklist',o.checklist)}
@@ -365,7 +365,8 @@ async function save(form) {
     else throw new Error('Selecione um cliente existente ou cadastre um fictício nesta ordem.');
     delete values.existing;delete values.newName;delete values.newPhone;
     const id=await mutate('create',null,values);
-    await finish('Ordem de serviço criada.','os/'+id);
+    const technicianName=data.staff.find(person=>person.id===values.technician)?.name;
+    await finish(technicianName?'OS criada e atribuída a '+technicianName+'.':'Ordem de serviço criada.','os/'+id);
   } else if(type==='revoke') {
     await mutate('revoke',order.id);await finish('Link revogado.');
   } else {
